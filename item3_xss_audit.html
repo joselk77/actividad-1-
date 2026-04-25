@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ítem 3: Auditoría XSS</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 { color: #d32f2f; text-align: center; }
+        .section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .vulnerable { border-left: 5px solid #d32f2f; background: #fff5f5; }
+        .mitigated { border-left: 5px solid #388e3c; background: #f1f8e9; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-red { background: #d32f2f; }
+        .btn-green { background: #388e3c; }
+        .comments-list {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #fff;
+            border: 1px dashed #999;
+        }
+        .comment-item {
+            border-bottom: 1px solid #eee;
+            padding: 0.5rem 0;
+        }
+        .report {
+            background: #263238;
+            color: #eceff1;
+            padding: 1.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        code { background: #455a64; padding: 2px 4px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Laboratorio de Auditoría XSS</h1>
+
+    <div class="section vulnerable">
+        <h3>🚨 Versión Vulnerable (innerHTML)</h3>
+        <p>Escribe: <code>&lt;img src=x onerror=alert("XSS_ATACK")&gt;</code></p>
+        <textarea id="vulnerableInput" placeholder="Escribe un comentario..."></textarea>
+        <button class="btn-red" onclick="publishVulnerable()">Publicar (Vulnerable)</button>
+        <div id="vulnerableList" class="comments-list"></div>
+    </div>
+
+    <div class="section mitigated">
+        <h3>✅ Versión Mitigada (textContent)</h3>
+        <textarea id="mitigatedInput" placeholder="Escribe un comentario..."></textarea>
+        <button class="btn-green" onclick="publishMitigated()">Publicar (Seguro)</button>
+        <div id="mitigatedList" class="comments-list"></div>
+    </div>
+
+    <div class="report">
+        <h3>📄 Mini-Informe de Auditoría</h3>
+        <p><strong>¿Por qué no confiar en el cliente?</strong><br>
+        El usuario tiene control total sobre los datos que envía. Un atacante puede inyectar scripts maliciosos que, si el servidor o el navegador ejecutan sin filtrar, pueden robar cookies de sesión, redirigir usuarios o desfigurar el sitio.</p>
+        
+        <p><strong>¿Cómo funciona la mitigación?</strong><br>
+        Al usar <code>innerHTML</code>, el navegador interpreta el texto como código HTML/JS. Al cambiar a <code>textContent</code> o <code>innerText</code>, el navegador trata la entrada como <strong>texto plano</strong>, escapando automáticamente los caracteres especiales (como &lt; y &gt;). Así, el script inyectado se muestra visualmente pero nunca se ejecuta.</p>
+    </div>
+</div>
+
+<script>
+    function publishVulnerable() {
+        const input = document.getElementById('vulnerableInput');
+        const list = document.getElementById('vulnerableList');
+        
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        
+        // ERROR CRÍTICO: Usar innerHTML permite ejecución de scripts
+        div.innerHTML = input.value; 
+        
+        list.appendChild(div);
+        input.value = '';
+    }
+
+    function publishMitigated() {
+        const input = document.getElementById('mitigatedInput');
+        const list = document.getElementById('mitigatedList');
+        
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        
+        // MITIGACIÓN: Usar textContent escapa el HTML automáticamente
+        div.textContent = input.value; 
+        
+        list.appendChild(div);
+        input.value = '';
+    }
+</script>
+
+</body>
+</html>
